@@ -47,3 +47,18 @@ Thumbs.db
 .claude/settings.local.json
 .nx/polygraph
 .nx/self-healing
+test-output
+
+# Next.js
+.next
+out
+
+# Prisma
+/generated/prisma
+
+# =========================
+# Variables de Entorno y Secretos (CRÍTICO)
+# =========================
+.env
+.env.*
+!.env.example

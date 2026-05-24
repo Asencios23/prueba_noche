@@ -1,0 +1,77 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+ // ¡Mira mamá, sin URL! La configuración ahora vive en otro lado.
+}
+
+// --- MÓDULO CENTRAL (SHELL) ---
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  name      String?
+  password  String
+  createdAt DateTime @default(now())
+
+  // Relaciones con los módulos
+  gigs          Gig[]          // Cacheia
+  moodLogs      MoodLog[]      // ModoOff
+  transactions  Transaction[]  // MiPrimerSol
+  eventInteractions EventAttendance[] // Pana
+}
+
+// --- MÓDULO 1: CACHEIA (Gigs) ---
+model Gig {
+  id          String   @id @default(uuid())
+  title       String
+  description String
+  payment     Float
+  category    String
+  status      String   @default("OPEN") // OPEN, CLOSED, COMPLETED
+  authorId    String
+  author      User     @relation(fields: [authorId], references: [id])
+  createdAt   DateTime @default(now())
+}
+
+// --- MÓDULO 2: MODO OFF (Salud Mental) ---
+model MoodLog {
+  id        String   @id @default(uuid())
+  mood      String   // e.g., "HAPPY", "ANXIOUS", "SAD"
+  note      String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+}
+
+// --- MÓDULO 3: MI PRIMER SOL (Finanzas) ---
+model Transaction {
+  id          String   @id @default(uuid())
+  amount      Float
+  type        String   // "INCOME" or "EXPENSE"
+  category    String
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  createdAt   DateTime @default(now())
+}
+
+// --- MÓDULO 4: PANA (Eventos) ---
+model Event {
+  id          String   @id @default(uuid())
+  title       String
+  description String
+  date        DateTime
+  location    String
+  attendees   EventAttendance[]
+}
+
+// Tabla Pivote para la relación Muchos a Muchos (Pana)
+model EventAttendance {
+  userId  String
+  eventId String
+  user    User  @relation(fields: [userId], references: [id])
+  event   Event @relation(fields: [eventId], references: [id])
+
+  @@id([userId, eventId])
+}
